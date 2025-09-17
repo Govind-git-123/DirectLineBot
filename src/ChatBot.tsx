@@ -4,6 +4,7 @@ import { DirectLine } from 'botframework-directlinejs';
 interface Message {
   from: 'user' | 'bot';
   text: string;
+  signinUrl?: string;
 }
 
 
@@ -21,6 +22,29 @@ const ChatBot: React.FC = () => {
 
     const subscription = directLine.activity$.subscribe(activity => {
       if (activity.type === 'message' && activity.from && activity.from.id !== 'user') {
+        // Check for OAuth card attachment
+        if (activity.attachments && activity.attachments.length > 0) {
+          const oauthCard = activity.attachments.find(
+            att => att.contentType === 'application/vnd.microsoft.card.oauth'
+          );
+          if (oauthCard) {
+            const content = (oauthCard as any).content;
+            if (content && content.buttons && content.buttons.length > 0) {
+              const signinButton = content.buttons.find((btn: any) => btn.type === 'signin');
+              if (signinButton && signinButton.value) {
+                setMessages(prev => [
+                  ...prev,
+                  {
+                    from: 'bot',
+                    text: content.text || 'Please sign in:',
+                    signinUrl: signinButton.value
+                  }
+                ]);
+                return;
+              }
+            }
+          }
+        }
         setMessages(prev => [...prev, { from: 'bot', text: activity.text || '' }]);
       }
     });
@@ -43,12 +67,25 @@ const ChatBot: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: '0 auto', border: '1px solid #ccc', borderRadius: 8, padding: 16 }}>
+    <div style={{ maxWidth: 800, margin: '0 auto', border: '1px solid #ccc', borderRadius: 8, padding: 16 }}>
       <div style={{ minHeight: 300, maxHeight: 400, overflowY: 'auto', marginBottom: 16 }}>
         {messages.map((msg, idx) => (
           <div key={idx} style={{ textAlign: msg.from === 'user' ? 'right' : 'left', margin: '8px 0' }}>
             <span style={{ background: msg.from === 'user' ? '#daf1fc' : '#f1f0f0', padding: '8px 12px', borderRadius: 16, display: 'inline-block' }}>
               {msg.text}
+              {msg.signinUrl && (
+                <>
+                  <br />
+                  <a
+                    href={msg.signinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: 'inline-block', marginTop: 8, color: '#fff', background: '#0078d4', padding: '6px 16px', borderRadius: 8, textDecoration: 'none' }}
+                  >
+                    Sign in
+                  </a>
+                </>
+              )}
             </span>
           </div>
         ))}
