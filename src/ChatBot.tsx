@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+
+import './ChatBot.css';
 import { DirectLine } from 'botframework-directlinejs';
 
 interface Message {
@@ -67,11 +69,23 @@ const ChatBot: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', border: '1px solid #ccc', borderRadius: 8, padding: 16 }}>
-      <div style={{ minHeight: 300, maxHeight: 400, overflowY: 'auto', marginBottom: 16 }}>
+    <div className="chatbot-container">
+      <div className="chatbot-messages">
         {messages.map((msg, idx) => (
-          <div key={idx} style={{ textAlign: msg.from === 'user' ? 'right' : 'left', margin: '8px 0' }}>
-            <span style={{ background: msg.from === 'user' ? '#daf1fc' : '#f1f0f0', padding: '8px 12px', borderRadius: 16, display: 'inline-block' }}>
+          <div
+            key={idx}
+            className={
+              'chatbot-message-row ' +
+              (msg.from === 'user' ? 'chatbot-message-user' : 'chatbot-message-bot')
+            }
+          >
+            <span
+              className={
+                msg.from === 'user'
+                  ? 'chatbot-message-bubble-user'
+                  : 'chatbot-message-bubble-bot'
+              }
+            >
               {msg.text}
               {msg.signinUrl && (
                 <>
@@ -80,7 +94,7 @@ const ChatBot: React.FC = () => {
                     href={msg.signinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ display: 'inline-block', marginTop: 8, color: '#fff', background: '#0078d4', padding: '6px 16px', borderRadius: 8, textDecoration: 'none' }}
+                    className="chatbot-signin-link"
                   >
                     Sign in
                   </a>
@@ -90,16 +104,16 @@ const ChatBot: React.FC = () => {
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex' }}>
+      <div className="chatbot-input-row">
         <input
           type="text"
           value={input}
           onChange={e => setInput(e.target.value)}
-          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid #ccc' }}
+          className="chatbot-input"
           placeholder="Type a message..."
           onKeyDown={e => { if (e.key === 'Enter') handleSend(); }}
         />
-        <button onClick={handleSend} style={{ marginLeft: 8, padding: '8px 16px', borderRadius: 8 }}>
+        <button onClick={handleSend} className="chatbot-send-btn">
           Send
         </button>
       </div>
